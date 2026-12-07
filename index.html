@@ -35,6 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand img.logo{width:92px;height:auto;flex:none;filter:drop-shadow(0 3px 0 rgba(10,45,69,.18))}
 .brand .wm{width:min(230px,100%);height:auto;display:block}
 .brand p{margin:4px 0 0;font:700 15px/1.2 "Baloo 2",sans-serif;color:#8A1F49}
+.brand .tbl[hidden]{display:none}
 .brand .tbl{display:inline-block;margin-top:8px;background:var(--navy);color:#FFE9A8;font:600 14px/1 Hind,sans-serif;padding:7px 11px;border-radius:99px}
 </style>
 <header class="brand">
@@ -92,8 +93,11 @@ main h2 small{font:500 14px Hind,sans-serif;color:var(--muted)}
 .pr{display:block;margin-top:5px;font:700 16px Hind,sans-serif;white-space:nowrap}
 .arbtn{margin:10px 0 0 110px;justify-self:start;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:var(--teal);color:#fff;font:600 15px/1 Hind,sans-serif;padding:0 16px;min-height:44px}
 .empty{padding:40px 0;text-align:center;color:var(--muted)}
+.demo{width:calc(100% - 32px);max-width:728px;margin:14px auto 0;padding:12px 14px;border-radius:14px;background:#FFE3EC;color:#7A1238;font-size:15px}
+.demo[hidden]{display:none}
 .foot{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}
 </style>
+<p class="demo" id="demo" hidden><b>Test mode.</b> Every dish shows a plain white test plate in place of its 3D model, so you can check the camera on this phone. Customers using the normal link don't see this.</p>
 <main id="list" aria-live="polite"><p class="empty">Loading the menu…</p></main>
 <p class="foot">Photos are for illustration; the dish you're served may look slightly different.</p>
 
@@ -166,6 +170,7 @@ let MENU = null, byId = {}, spy = null, lastFocus = null;
 
 const params = new URLSearchParams(location.search);
 const table = params.get('table');
+const demo = params.has('demo') || location.hash === '#demo';
 if (table) { const t = $('#tbl'); t.textContent = 'Table ' + table; t.hidden = false; }
 
 const price = i => (i.price === null || i.price === undefined || i.price === '') ? '' : esc(MENU.currency || '₹') + esc(i.price);
@@ -258,7 +263,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function openAR(id, auto) {
   const i = byId[id]; if (!i || !i.model) return;
-  $('#ar-title').textContent = i.name;
+  $('#ar-title').textContent = i.demo ? i.name + ' (test plate)' : i.name;
   $('#ar').hidden = false; document.body.style.overflow = 'hidden';
   msg('Point your camera at the table, move it slowly, then the dish appears at real size.');
   $('#ar-go').hidden = false;
@@ -280,6 +285,10 @@ function closeAR() { $('#ar').hidden = true; if ($('#sheet').hidden) document.bo
 
 function init(m) {
   MENU = m; m.items.forEach(i => byId[i.id] = i);
+  if (demo) {
+    m.items.forEach(i => { if (!i.model) { i.model = 'models/test-plate.glb'; i.iosModel = 'models/test-plate.usdz'; i.demo = true; } });
+    $('#demo').hidden = false;
+  }
   $('#chips').innerHTML = m.categories.filter(c => m.items.some(i => i.category === c))
     .map(c => `<a href="#${slug(c)}" data-to="${slug(c)}">${esc(c)}</a>`).join('');
   const anyAR = m.items.some(i => i.model);
