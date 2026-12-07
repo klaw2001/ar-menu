@@ -47,6 +47,27 @@ Model checklist:
 - **Under about 5 MB per file**, so it opens quickly on mobile data.
 - **Include the plate or bowl** it's served in, so it looks the way it really arrives.
 
+## Right now
+
+The menu shows one dish, **Sweet Potato Fries**, with its 3D model in `models/sweet-potato-fries.glb` (Android) and `.usdz` (iPhone). The full 112-dish menu is saved in `menu-full.json`. Copy it over `menu.json` to bring every dish back; the fries keep their 3D model only if you copy those two lines across too.
+
+To try the camera on every dish with a plain test plate, add `?demo=1` to the link.
+
+## Preparing a new dish model (tools/)
+
+Raw image-to-3D exports are usually huge, around 2 m wide, and centred instead of resting on the table. The fries came in at 13.8 MB. Two scripts fix that:
+
+```bash
+# 1. Real size (here 22 cm wide), resting on the table, fewer triangles, 2048px JPEG texture
+npm i @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
+node tools/prep_model.mjs raw.glb models/<dish-id>.glb 0.22
+# 2. Compact iPhone version
+pip install usd-core trimesh pillow numpy
+python3 tools/glb2usdz.py models/<dish-id>.glb models/<dish-id>.usdz
+```
+
+The fries ended up at 2.8 MB (.glb) and 2.6 MB (.usdz).
+
 ## Getting realistic (not cartoon) models
 
 - **Scan the real dish (most realistic).** Plate the dish the way it's served, put it on a turntable in soft even light, and capture it with a photogrammetry app such as Polycam, RealityScan, KIRI Engine, or any app that uses Apple's Object Capture. Take about 60–100 photos, all the way round, at two or three heights. Export GLB + USDZ.

@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="in">
     <label class="search" id="sbox">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="q" type="search" placeholder="Search chaai, chaat, pav bhaji…" autocomplete="off" aria-label="Search the menu">
+      <input id="q" type="search" placeholder="Search the menu…" autocomplete="off" aria-label="Search the menu">
       <button type="button" id="qx">Clear</button>
     </label>
   </div>
@@ -116,6 +116,7 @@ main h2 small{font:500 14px Hind,sans-serif;color:var(--muted)}
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;border:0;border-radius:16px;background:var(--navy);color:#FFE9A8;font:700 19px "Baloo 2",sans-serif;min-height:58px}
 :root[data-theme=dark] .cta{background:var(--saffron);color:var(--navy)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cta{background:var(--saffron);color:var(--navy)}}
+.cta[hidden]{display:none}
 .cta+small{display:block;text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes fade{from{opacity:0}}
 </style>
