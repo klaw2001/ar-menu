@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu QR Codes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: back-office tool, plain and sure.
+   IDEA: the printed table tent card a waiter sets down.
+   PICTURE: the cards themselves, ready to print.
+   COLOUR and TYPE: saffron card, navy ink, white QR panel; Baloo 2 + Hind.
+   LAYOUT: settings column, then a grid of cards; camera test at the end. */
+:root{color-scheme:light;--saffron:#FCB410;--navy:#0A2D45;--pink:#D23067;--teal:#007C74;--bg:#FFFBF1;--line:#EADBB4;--muted:#55636F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.5 Hind,system-ui,sans-serif}
+h1,h2{font-family:"Baloo 2",sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding:28px 16px 60px}
+.set{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:18px 0 8px}
+label{display:block;font-weight:600;font-size:14px}
+input{display:block;width:100%;margin-top:4px;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--navy)}
+.btn{height:46px;border:0;border-radius:12px;background:var(--navy);color:#FFE9A8;font-weight:600;padding:0 18px;cursor:pointer}
+.hint{color:var(--muted);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--saffron);border-radius:20px;padding:18px;text-align:center;break-inside:avoid}
+.card img{width:92px}
+.card .qr{background:#fff;border-radius:14px;padding:12px;margin:10px auto 0;width:100%;max-width:220px}
+.card .qr svg{display:block;width:100%;height:auto}
+.card h2{font-size:21px;margin-top:10px}
+.card p{margin:2px 0 0;font-size:14px;color:#5A2440}
+.card .t{display:inline-block;margin-top:8px;background:var(--navy);color:#FFE9A8;border-radius:99px;padding:4px 12px;font-weight:600}
+.test{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.test p{max-width:640px}
+model-viewer{width:100%;height:320px;border-radius:16px;background:#3A2D24;margin-top:12px}
+@media(max-width:640px){.set{grid-template-columns:minmax(0,1fr)}}
+@media print{.noprint{display:none!important}.wrap{padding:0}.grid{gap:10mm}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint">
+    <h1 style="font-size:34px">Menu QR codes</h1>
+    <div class="set">
+      <label>Menu link <input id="url" type="url" inputmode="url"></label>
+      <label>Tables (0 = one general code) <input id="n" type="number" min="0" max="80" value="0"></label>
+      <button class="btn" id="print" type="button">Print cards</button>
+    </div>
+    <p class="hint">The link fills in automatically once this site is online. Each table card adds <b>?table=N</b> so the menu shows the table number.</p>
+  </div>
+  <div class="grid" id="cards"></div>
+
+  <section class="test noprint">
+    <h2 style="font-size:26px">Camera test</h2>
+    <p>Places a plain 27 cm white plate on your table, so you can check that phones open the camera properly before the dish models are ready. Open this page on the phone from the live site (it needs https).</p>
+    <button class="btn" id="tbtn" type="button">Try it on my table</button>
+    <p id="tmsg" class="hint" style="margin-top:8px"></p>
+    <div id="tstage"></div>
+  </section>
+</div>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base = location.href.replace(/[#?].*$/, '').replace(/qr\.html$/, '');
+$('#url').value = /^https?:/.test(base) ? base : '';
+function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+function draw() {
+  const url = $('#url').value.trim(); const n = Math.max(0, Math.min(80, parseInt($('#n').value || '0', 10)));
+  if (!url) { $('#cards').innerHTML = '<p class="hint">Enter the menu link to make the QR codes.</p>'; return; }
+  const list = n ? Array.from({ length: n }, (_, k) => k + 1) : [0];
+  $('#cards').innerHTML = list.map(t => {
+    const link = t ? url + (url.includes('?') ? '&' : '?') + 'table=' + t : url;
+    return `<div class="card"><img src="images/logo.png" alt="Chaai Chaat Curry"><div class="qr">${qrSvg(link)}</div>
+      <h2>Scan for the menu</h2><p>See any marked dish on your table, live</p>${t ? `<span class="t">Table ${t}</span>` : ''}</div>`;
+  }).join('');
+}
+$('#url').addEventListener('input', draw); $('#n').addEventListener('input', draw);
+$('#print').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+draw();
+
+let mv = null;
+$('#tbtn').addEventListener('click', async () => {
+  $('#tmsg').textContent = 'Loading…';
+  if (!customElements.get('model-viewer')) {
+    const s = document.createElement('script'); s.type = 'module'; s.src = 'vendor/model-viewer.min.js'; document.head.appendChild(s);
+    await customElements.whenDefined('model-viewer');
+  }
+  if (!mv) {
+    $('#tstage').innerHTML = '<model-viewer src="models/test-plate.glb" ios-src="models/test-plate.usdz" alt="Plain white test plate" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" camera-orbit="0deg 60deg auto" xr-environment></model-viewer>';
+    mv = $('#tstage model-viewer');
+    mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') $('#tmsg').textContent = 'Camera view failed on this phone.'; });
+  }
+  await mv.updateComplete;
+  for (let t = 0; t < 10 && !mv.canActivateAR; t++) await new Promise(r => setTimeout(r, 100));
+  if (mv.canActivateAR) { $('#tmsg').textContent = 'Opening camera…'; mv.activateAR(); }
+  else $('#tmsg').textContent = 'This device or browser can’t open the camera view (laptops and some phones can’t). You can still rotate the plate below.';
+});
+}
+</script>
+</body>
+</html>
